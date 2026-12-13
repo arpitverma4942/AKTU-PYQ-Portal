@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: aktupyq-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    plan: free
+    envVars:
+      - key: PORT
+        value: "5000"
+      - key: NODE_ENV
+        value: "production"
+      - key: CLIENT_URL
+        value: "https://aktu-pyq-portal.vercel.app"
+      - key: MONGODB_URI
+        value: "mongodb+srv://arpitverma4942_db_user:gFm8yYXIgMYYPEcF@cluster0.9rybawo.mongodb.net/Aktu-pyq-portal"
+      - key: JWT_SECRET
+        value: "4CXi6VuKNtCcHM0DnTXikKd5rn0bDt1tGdM2lzD0w7h"
+      - key: CLOUDINARY_CLOUD_NAME
+        value: "de5g0qrok"
+      - key: CLOUDINARY_API_KEY
+        value: "544999989344244"
+      - key: CLOUDINARY_API_SECRET
+        value: "_-9uw4bgCjJ22Ae39sQQcu5ogr4"
+      - key: SMTP_HOST
+        value: "smtp.gmail.com"
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_USER
+        value: "arpitverma4942@gmail.com"
+      - key: SMTP_PASS
+        value: "dhyzbfhqocxoobcr"
+      - key: TRUST_PROXY
+        value: "1"
