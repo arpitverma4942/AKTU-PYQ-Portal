@@ -3,19 +3,21 @@ import nodemailer from 'nodemailer';
 let transporter = null;
 
 function getTransporter() {
-  if (!transporter && process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-    const isGmail = process.env.SMTP_HOST.includes('gmail');
-    transporter = nodemailer.createTransport({
-      ...(isGmail ? { service: 'gmail' } : { host: process.env.SMTP_HOST, port: Number(process.env.SMTP_PORT || 587) }),
-      secure: Number(process.env.SMTP_PORT) === 465,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-      tls: {
-        rejectUnauthorized: false,
-      },
-    });
+  if (!transporter) {
+    const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+    const user = (process.env.SMTP_USER || '').trim();
+    const pass = (process.env.SMTP_PASS || '').trim();
+
+    if (user && pass) {
+      const isGmail = host.includes('gmail');
+      transporter = nodemailer.createTransport({
+        host: isGmail ? 'smtp.gmail.com' : host,
+        port: isGmail ? 465 : Number(process.env.SMTP_PORT || 587),
+        secure: isGmail ? true : Number(process.env.SMTP_PORT) === 465,
+        auth: { user, pass },
+        tls: { rejectUnauthorized: false },
+      });
+    }
   }
   return transporter;
 }

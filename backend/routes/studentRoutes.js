@@ -23,11 +23,17 @@ const DAY = 24 * 60 * 60 * 1000;
 const clean = (email) => String(email || '').trim().toLowerCase();
 
 async function mailToken(Model, student, path, subject, lifetime) {
-  const token = randomToken();
-  const owner = { userId: student._id, userType: 'Student' };
-  await Model.deleteMany(owner);
-  await Model.create({ ...owner, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + lifetime) });
-  await sendEmail(student.email, subject, `${process.env.CLIENT_URL}/${path}#${token}`).catch((e) => console.error('Send email error:', e.message));
+  try {
+    const token = randomToken();
+    const owner = { userId: student._id, userType: 'Student' };
+    await Model.deleteMany(owner);
+    await Model.create({ ...owner, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + lifetime) });
+    sendEmail(student.email, subject, `${process.env.CLIENT_URL}/${path}#${token}`).catch((e) => {
+      console.error('⚠️ Send email background error:', e.message);
+    });
+  } catch (err) {
+    console.error('⚠️ Token creation error:', err.message);
+  }
 }
 
 async function useToken(Model, token) {
@@ -63,7 +69,7 @@ router.post('/register', limit(5), async (req, res) => {
     });
   }
 
-  // Send real verification email via Gmail SMTP to student's exact email address
+  // Send real verification email via Gmail SMTP (Port 465 SSL)
   await mailToken(VerifyToken, student, 'verify-email', 'Verify your AKTU PYQ email address', DAY);
 
   res.status(201).json({
