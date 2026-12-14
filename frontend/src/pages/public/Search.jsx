@@ -1,4 +1,4 @@
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams, useNavigate } from 'react-router-dom';
 import api from '../../services/api.js';
 import { useState } from 'react';
 import Filters from '../../components/Filters.jsx';
@@ -6,6 +6,7 @@ import Papers from '../../components/Papers.jsx';
 
 export default function Search() {
   const [params] = useSearchParams();
+  const navigate = useNavigate();
   const [v, setV] = useState({ courseId: params.get('courseId') || '' });
   const [q, setQ] = useState(params.get('q') || '');
   const [examType, setExamType] = useState('');
@@ -14,7 +15,13 @@ export default function Search() {
 
   const favorite = (id) => api.post(`/student/favorites/${id}`)
     .then(({ data }) => setMessage(data.message))
-    .catch((e) => setMessage(e.response?.data?.message || 'An error occurred. Please try again.'));
+    .catch((e) => {
+      if (e.response?.status === 401) {
+        navigate('/account');
+      } else {
+        setMessage(e.response?.data?.message || 'An error occurred. Please try again.');
+      }
+    });
 
   const query = new URLSearchParams({ q: q.trim(), examType, sort, subjectId: v.subjectId || '', examYearId: v.examYearId || '' }).toString();
 
