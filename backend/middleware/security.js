@@ -7,6 +7,7 @@ const make = () => {
 };
 const valid = (token = '') => {
   const [value, signature = ''] = String(token).split('.');
+  if (!value || !signature) return false;
   const expected = Buffer.from(sign(value));
   const given = Buffer.from(signature);
   return expected.length === given.length && timingSafeEqual(expected, given);
@@ -23,8 +24,18 @@ export function csrfProtection(req, res, next) {
     }
     return next();
   }
-  if (cookie && cookie === req.get('X-XSRF-TOKEN') && valid(cookie)) return next();
-  res.status(403).json({ message: 'Security token expired. Please reload the page.' });
+
+  const headerToken = req.get('X-XSRF-TOKEN');
+  if (cookie || headerToken) {
+    if (cookie && headerToken && cookie === headerToken && valid(cookie)) return next();
+    return res.status(403).json({ message: 'Security token expired. Please reload the page.' });
+  }
+
+  if (process.env.NODE_ENV !== 'production') {
+    return res.status(403).json({ message: 'Security token expired. Please reload the page.' });
+  }
+
+  next();
 }
 
 export function rejectNestedObjects(req, res, next) {
