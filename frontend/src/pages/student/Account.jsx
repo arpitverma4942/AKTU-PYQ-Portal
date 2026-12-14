@@ -140,14 +140,13 @@ export default function Account() {
 
   return page('🎓 Student Portal', (
     <>
-      {/* 1-Line Horizontal Tab Bar */}
-      <div style={{ display: 'flex', flexWrap: 'nowrap', gap: '0.35rem', marginBottom: '1.5rem', justifyContent: 'center' }}>
+      {/* Tab Buttons Container */}
+      <div className="account-tabs">
         {Object.keys(forms).map((m) => (
           <button
             key={m}
             type="button"
             className={`btn ${m === mode ? 'btn-primary' : 'btn-secondary'}`}
-            style={{ fontSize: '0.8rem', padding: '0.35rem 0.65rem', whiteSpace: 'nowrap', flexShrink: 0 }}
             onClick={() => { setMode(m); setMessage(''); }}
           >
             {m === 'login' ? 'Sign In' : m === 'register' ? 'Register' : m === 'forgot-password' ? 'Forgot Password' : 'Resend Email'}

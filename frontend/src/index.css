@@ -549,15 +549,49 @@ iframe {
   display: block;
 }
 
+.account-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  justify-content: center;
+}
+
+.account-tabs button {
+  font-size: 0.8rem;
+  padding: 0.35rem 0.65rem;
+  white-space: nowrap;
+}
+
 /* Responsive Mobile & Tablet Optimizations */
 @media (max-width: 640px) {
   nav {
-    padding: 0.75rem 1rem;
-    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    gap: 0.35rem 0.5rem;
   }
 
   nav .brand {
     font-size: 1.15rem;
+  }
+
+  nav a:not(.brand) {
+    font-size: 0.825rem;
+    padding: 0.3rem 0.5rem;
+  }
+
+  .account-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+    width: 100%;
+  }
+
+  .account-tabs button {
+    width: 100%;
+    font-size: 0.775rem !important;
+    padding: 0.45rem 0.2rem !important;
+    white-space: nowrap;
+    text-align: center;
   }
 
   main {
