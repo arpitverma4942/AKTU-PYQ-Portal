@@ -43,17 +43,23 @@ router.get('/', async (req, res) => {
 });
 
 router.get('/popular-subjects', async (req, res) => {
-  const rows = await PYQPaper.aggregate([
-    { $match: { isActive: true } },
-    { $group: { _id: '$subjectId', downloads: { $sum: '$downloadCount' } } },
-    { $sort: { downloads: -1 } },
-    { $limit: 6 },
-  ]);
-  let subjects = await Subject.find({ _id: rows.map((r) => r._id), isActive: true }).select('name code');
-  if (!subjects.length) {
-    subjects = await Subject.find({ isActive: true }).limit(6).select('name code');
+  try {
+    const rows = await PYQPaper.aggregate([
+      { $match: { isActive: true } },
+      { $group: { _id: '$subjectId', downloads: { $sum: '$downloadCount' } } },
+      { $sort: { downloads: -1 } },
+      { $limit: 6 },
+    ]);
+    const validIds = rows.map((r) => r._id).filter(Boolean);
+    let subjects = await Subject.find({ _id: { $in: validIds }, isActive: true }).select('name code');
+    if (!subjects.length) {
+      subjects = await Subject.find({ isActive: true }).limit(6).select('name code');
+    }
+    res.json(subjects);
+  } catch (e) {
+    const fallback = await Subject.find({ isActive: true }).limit(6).select('name code');
+    res.json(fallback);
   }
-  res.json(subjects);
 });
 
 router.post('/', requireAdmin, requirePermission('upload'), upload.single('pdf'), async (req, res) => {
