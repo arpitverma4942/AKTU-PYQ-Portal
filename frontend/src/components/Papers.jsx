@@ -23,46 +23,51 @@ export default function Papers({ query, version, onDelete, onFavorite }) {
   if (!data.items.length) return <div className="empty-state">📑 No Previous Year Question Papers found for this criteria.</div>;
 
   return (
-    <div className="papers-list">
-      {data.items.map((p) => (
-        <article key={p._id} className="paper-card">
-          <div className="paper-header">
-            <div className="paper-badge-group">
-              <span className="badge badge-year">🗓️ {p.examYearId?.year}</span>
-              <span className="badge badge-type">{p.examType.replace('_', ' ').toUpperCase()}</span>
+    <div>
+      {/* Grid of Compact Paper Cards */}
+      <div className="grid grid-cards" style={{ marginBottom: '1.5rem' }}>
+        {data.items.map((p) => (
+          <article key={p._id} className="paper-card" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+            <div>
+              <div className="paper-header">
+                <div className="paper-badge-group">
+                  <span className="badge badge-year">🗓️ {p.examYearId?.year}</span>
+                  <span className="badge badge-type">{p.examType.replace('_', ' ').toUpperCase()}</span>
+                </div>
+                {onFavorite && (
+                  <button
+                    type="button"
+                    className="btn-icon-fav"
+                    title="Add to Favorites"
+                    onClick={() => onFavorite(p._id)}
+                  >
+                    ⭐
+                  </button>
+                )}
+              </div>
+              <h3 className="paper-title" style={{ fontSize: '1.05rem', margin: '0.5rem 0 0.35rem 0', lineHeight: 1.3 }}>{p.title}</h3>
+              <div className="paper-meta" style={{ flexDirection: 'column', gap: '0.25rem', fontSize: '0.825rem', marginBottom: '0.75rem' }}>
+                <span>📚 <strong>Subject:</strong> {p.subjectId?.name} ({p.subjectId?.code})</span>
+                <span>💾 <strong>Size:</strong> {(p.fileSize / 1024).toFixed(0)} KB</span>
+                <span>🕒 <strong>Uploaded:</strong> {new Date(p.createdAt).toLocaleDateString('en-IN')}</span>
+              </div>
             </div>
-            {onFavorite && (
-              <button
-                type="button"
-                className="btn-icon-fav"
-                title="Add to Favorites"
-                onClick={() => onFavorite(p._id)}
-              >
-                ⭐ Favorite
-              </button>
-            )}
-          </div>
-          <h3 className="paper-title">{p.title}</h3>
-          <div className="paper-meta">
-            <span>📚 <strong>Subject:</strong> {p.subjectId?.name} ({p.subjectId?.code})</span>
-            <span>💾 <strong>Size:</strong> {(p.fileSize / 1024).toFixed(0)} KB</span>
-            <span>🕒 <strong>Uploaded:</strong> {new Date(p.createdAt).toLocaleDateString('en-IN')}</span>
-          </div>
-          <div className="paper-actions">
-            <a href={`/paper/${p._id}`} className="btn btn-primary">
-              👁️ View PDF
-            </a>
-            <a href={`/api/pyq/${p._id}/download`} className="btn btn-secondary">
-              ⬇️ Download PDF
-            </a>
-            {onDelete && (
-              <button type="button" className="btn btn-danger" onClick={() => onDelete(p._id)}>
-                🗑️ Delete
-              </button>
-            )}
-          </div>
-        </article>
-      ))}
+            <div className="paper-actions" style={{ marginTop: 'auto', gap: '0.5rem' }}>
+              <a href={`/paper/${p._id}`} className="btn btn-primary" style={{ flex: 1, fontSize: '0.825rem', padding: '0.45rem 0.6rem' }}>
+                👁️ View
+              </a>
+              <a href={`/api/pyq/${p._id}/download`} className="btn btn-secondary" style={{ flex: 1, fontSize: '0.825rem', padding: '0.45rem 0.6rem' }}>
+                ⬇️ Download
+              </a>
+              {onDelete && (
+                <button type="button" className="btn btn-danger" style={{ padding: '0.45rem 0.6rem' }} onClick={() => onDelete(p._id)}>
+                  🗑️
+                </button>
+              )}
+            </div>
+          </article>
+        ))}
+      </div>
 
       {data.pages > 1 && (
         <div className="pagination">

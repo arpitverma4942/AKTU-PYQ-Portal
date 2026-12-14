@@ -49,8 +49,11 @@ router.get('/popular-subjects', async (req, res) => {
     { $sort: { downloads: -1 } },
     { $limit: 6 },
   ]);
-  const subjects = await Subject.find({ _id: rows.map((r) => r._id), isActive: true }).select('name code');
-  res.json(rows.map((r) => subjects.find((s) => String(s._id) === String(r._id))).filter(Boolean));
+  let subjects = await Subject.find({ _id: rows.map((r) => r._id), isActive: true }).select('name code');
+  if (!subjects.length) {
+    subjects = await Subject.find({ isActive: true }).limit(6).select('name code');
+  }
+  res.json(subjects);
 });
 
 router.post('/', requireAdmin, requirePermission('upload'), upload.single('pdf'), async (req, res) => {
