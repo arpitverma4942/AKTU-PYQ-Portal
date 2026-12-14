@@ -24,6 +24,21 @@ export default function Account() {
     api.get('/student/profile').then((r) => setStudent(r.data)).catch(() => {});
   }, []);
 
+  // Auto-verify email when opening verify-email link with token
+  useEffect(() => {
+    if (path === 'verify-email' && token) {
+      api.post('/student/verify-email', { token })
+        .then(({ data }) => {
+          setMessage(data.message || 'Email address verified successfully. You can now log in.');
+          setIsSuccess(true);
+        })
+        .catch((err) => {
+          setMessage(err.response?.data?.message || 'Verification link is invalid or has expired.');
+          setIsSuccess(false);
+        });
+    }
+  }, [path, token]);
+
   const submit = (action) => async (e) => {
     e.preventDefault();
     const form = e.target;
@@ -53,7 +68,7 @@ export default function Account() {
       <div className="card" style={{ padding: '2rem' }}>
         <h1 style={{ textAlign: 'center', marginBottom: '1.5rem' }}>{title}</h1>
         {message && (
-          <div className={`alert ${isSuccess ? 'alert-success' : 'alert-error'}`} role="status">
+          <div className={`alert ${isSuccess ? 'alert-success' : 'alert-error'}`} role="status" style={{ marginBottom: '1.5rem' }}>
             {message}
           </div>
         )}
@@ -64,10 +79,14 @@ export default function Account() {
 
   if (path === 'verify-email') {
     return page('📧 Email Verification', (
-      <form onSubmit={submit(() => api.post('/student/verify-email', { token }))}>
-        <p style={{ textAlign: 'center', color: 'var(--text-muted)' }}>Click the button below to verify your student email address:</p>
-        <button className="btn btn-primary" style={{ width: '100%' }}>Verify Email Address</button>
-      </form>
+      <div style={{ textAlign: 'center' }}>
+        <p style={{ color: 'var(--text-muted)', marginBottom: '1.5rem' }}>
+          {isSuccess && message ? 'Your email has been verified!' : 'Processing your email verification...'}
+        </p>
+        <button className="btn btn-primary" onClick={() => window.location.href = '/account'}>
+          Go to Student Login
+        </button>
+      </div>
     ));
   }
 
