@@ -21,12 +21,10 @@ app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', creden
 app.use(express.json({ limit: '100kb' }));
 app.use(cookieParser());
 
-// Health route before rate limiting & CSRF
-app.use('/api/health', healthRoutes);
-
 app.use('/api', rateLimit({ windowMs: 15 * 60 * 1000, limit: 300, message: { message: 'Too many requests. Please try again later.' } }));
 app.use('/api', csrfProtection, rejectNestedObjects);
 
+app.use('/api/health', healthRoutes);
 app.get('/api/announcement', async (req, res) => res.json({ value: (await Setting.findOne({ key: 'announcement' }))?.value || '' }));
 app.use('/api/admin', adminRoutes);
 app.use('/api/student', studentRoutes);

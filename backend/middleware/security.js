@@ -16,7 +16,10 @@ export function csrfProtection(req, res, next) {
   const cookie = req.cookies['XSRF-TOKEN'];
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
     if (!valid(cookie)) {
-      res.cookie('XSRF-TOKEN', make(), { sameSite: 'strict', secure: process.env.NODE_ENV === 'production' });
+      res.cookie('XSRF-TOKEN', make(), {
+        sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+        secure: process.env.NODE_ENV === 'production',
+      });
     }
     return next();
   }

@@ -24,7 +24,11 @@ import { strongPassword } from '../validators/student.js';
 const router = Router();
 const PERMISSIONS = ['master', 'upload', 'delete', 'logs'];
 const HOUR = 60 * 60 * 1000;
-const cookie = () => ({ httpOnly: true, sameSite: 'strict', secure: process.env.NODE_ENV === 'production' });
+const cookie = () => ({
+  httpOnly: true,
+  sameSite: process.env.NODE_ENV === 'production' ? 'none' : 'lax',
+  secure: process.env.NODE_ENV === 'production',
+});
 const limit = (max) => rateLimit({ windowMs: 15 * 60 * 1000, limit: max, message: { message: 'Too many requests. Please try again later.' } });
 const clean = (email) => String(email || '').trim().toLowerCase();
 
