@@ -57,9 +57,15 @@ export default function Account() {
       const { data } = await action(form);
       setMessage(data.message || 'Operation completed successfully.');
       setIsSuccess(true);
+      if (mode === 'register') {
+        form.reset();
+        setV({});
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (error) {
       setMessage(error.response?.data?.message || 'An error occurred. Please check your inputs.');
       setIsSuccess(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
