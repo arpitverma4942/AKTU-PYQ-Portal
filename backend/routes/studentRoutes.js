@@ -23,7 +23,7 @@ async function mailToken(Model, student, path, subject, lifetime) {
   const owner = { userId: student._id, userType: 'Student' };
   await Model.deleteMany(owner);
   await Model.create({ ...owner, tokenHash: hashToken(token), expiresAt: new Date(Date.now() + lifetime) });
-  sendEmail(student.email, subject, `${process.env.CLIENT_URL}/${path}#${token}`).catch((e) => console.error(e.message));
+  await sendEmail(student.email, subject, `${process.env.CLIENT_URL}/${path}#${token}`).catch((e) => console.error('Send email error:', e.message));
 }
 
 async function useToken(Model, token) {
@@ -40,7 +40,11 @@ router.post('/register', limit(5), async (req, res) => {
   const userEmail = clean(body.email);
 
   let student = await Student.findOne({ email: userEmail });
-  if (!student) {
+  if (student) {
+    if (student.isEmailVerified) {
+      return res.status(400).json({ message: 'An account with this email is already registered and verified. Please sign in.' });
+    }
+  } else {
     student = await Student.create({
       name,
       mobile: String(mobile).trim(),
@@ -55,7 +59,7 @@ router.post('/register', limit(5), async (req, res) => {
     });
   }
 
-  // Send real verification email via Gmail SMTP
+  // Send real verification email via Gmail SMTP to student's exact email address
   await mailToken(VerifyToken, student, 'verify-email', 'Verify your AKTU PYQ email address', DAY);
 
   res.status(201).json({
