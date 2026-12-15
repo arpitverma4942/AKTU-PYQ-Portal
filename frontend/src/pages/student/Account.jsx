@@ -161,12 +161,28 @@ export default function Account() {
             <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
               <div>
                 <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Full Name *</label>
-                <input name="name" placeholder="e.g. Rahul Sharma" minLength={2} maxLength={60} pattern="^[A-Za-z][A-Za-z .'-]{1,59}$" title="Name must start with a letter" required />
+                <input
+                  name="name"
+                  placeholder="e.g. Rahul Sharma"
+                  minLength={2}
+                  maxLength={60}
+                  onInput={(e) => { e.target.value = e.target.value.replace(/[^A-Za-z ]/g, ''); }}
+                  title="Name can contain only alphabets and spaces"
+                  required
+                />
               </div>
 
               <div>
                 <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Email Address *</label>
-                <input name="email" type="email" placeholder="student@example.com" maxLength={100} required />
+                <input
+                  name="email"
+                  type="email"
+                  placeholder="student@example.com"
+                  maxLength={100}
+                  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                  title="Please enter a valid email address (e.g. name@example.com)"
+                  required
+                />
               </div>
 
               <div>
@@ -189,7 +205,14 @@ export default function Account() {
 
               <div>
                 <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Mobile Number (Optional)</label>
-                <input name="mobile" type="tel" placeholder="10 digit mobile number" pattern="[0-9]{10}" maxLength={10} />
+                <input
+                  name="mobile"
+                  type="tel"
+                  placeholder="10 digit mobile number"
+                  maxLength={10}
+                  onInput={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }}
+                  title="Mobile number must contain only 10 digits"
+                />
               </div>
             </div>
 
@@ -213,7 +236,15 @@ export default function Account() {
           <>
             <div style={{ marginBottom: '0.75rem' }}>
               <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Email Address *</label>
-              <input name="email" type="email" placeholder="student@example.com" maxLength={100} required />
+              <input
+                name="email"
+                type="email"
+                placeholder="student@example.com"
+                maxLength={100}
+                pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+                title="Please enter a valid email address (e.g. name@example.com)"
+                required
+              />
             </div>
 
             {mode === 'login' && (

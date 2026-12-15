@@ -90,11 +90,11 @@ export default function Dashboard({ student, onLogout }) {
         <div className="grid" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1rem', marginBottom: '1rem' }}>
           <div>
             <label style={{ fontSize: '0.8rem', fontWeight: 600 }}>FULL NAME</label>
-            <input name="name" defaultValue={student.name} required />
+            <input name="name" defaultValue={student.name} onInput={(e) => { e.target.value = e.target.value.replace(/[^A-Za-z ]/g, ''); }} required />
           </div>
           <div>
             <label style={{ fontSize: '0.8rem', fontWeight: 600 }}>MOBILE NUMBER</label>
-            <input name="mobile" defaultValue={student.mobile} placeholder="10 digit mobile number" />
+            <input name="mobile" defaultValue={student.mobile} maxLength={10} onInput={(e) => { e.target.value = e.target.value.replace(/[^0-9]/g, ''); }} placeholder="10 digit mobile number" />
           </div>
           <div>
             <label style={{ fontSize: '0.8rem', fontWeight: 600 }}>COLLEGE NAME</label>

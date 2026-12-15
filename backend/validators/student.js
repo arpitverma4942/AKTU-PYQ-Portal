@@ -8,7 +8,7 @@ const weak = 'Password must be at least 8 characters long with uppercase, lowerc
 
 const register = z
   .object({
-    name: z.string('Please provide a valid full name').regex(/^[A-Za-z][A-Za-z .'-]{1,59}$/, 'Please provide a valid full name'),
+    name: z.string('Please provide a valid full name').regex(/^[A-Za-z ]{2,60}$/, 'Name must contain only alphabets and spaces'),
     email,
     mobile: z.string().optional(),
     password: z.string(weak).refine(strongPassword, weak),
